@@ -1,12 +1,13 @@
 # Session 2: Use-case flow view: "Frequently bought together" at checkout
 
-**Diagram:** [Frequently Bought Together Flow.drawio](../diagrams/Frequently%20Bought%20Together%20Flow.drawio). Open it in [app.diagrams.net](https://app.diagrams.net), or open the `.drawio.html` export in a browser. It has four pages:
+**Diagram:** [Frequently Bought Together Flow.drawio](../diagrams/Frequently%20Bought%20Together%20Flow.drawio). Open it in [app.diagrams.net](https://app.diagrams.net), or open the `.drawio.html` export in a browser. It has five pages:
 1. Real-time path
 2. Background path
 3. Rejected Option B
 4. Options and checks
+5. Automated traffic routing between model versions (revision 2)
 
-**Decision record:** [ADR-002](../adr/ADR-002-fbt-precomputed-copurchase-vs-realtime-vector-search.md)
+**Decision records:** [ADR-002](../adr/ADR-002-fbt-precomputed-copurchase-vs-realtime-vector-search.md), [ADR-005](../adr/ADR-005-fbt-model-version-traffic-routing.md)
 **Architecture baseline:** the course's high-level architecture and AD ([samehamin/ai-architecture-design-course](https://github.com/samehamin/ai-architecture-design-course)). Component names, SLOs and the training factory all come from it.
 
 **Scenario.** A logged-in customer opens checkout with a phone in the cart. Under the cart, a widget shows 6 items that other customers bought with it, such as a case, a charger and a screen protector. Goal: a higher average order value without hurting checkout conversion or CSAT (course goal: 60% → 80%).
@@ -41,7 +42,7 @@
 
 - **Missing:**
   - **`rec-events` Kafka topic** (impression, click, add-to-cart). The AD lists only cart, checkout, login, feedback and cdc.*, so attach rate can't be measured.
-  - **A/B switch:** a hash(userId) flag in the E-commerce Service. It's a config setting, not a new system.
+  - **A/B switch:** a hash(userId) flag. It's a config setting, not a new system. Revision 2 expands it into automated routing between model versions, see below.
   - **Dual-write risk:** the E-commerce Service writes to the DB *and* publishes domain events. FBT reads orders only from `cdc.orders`, so no order is lost.
 - **Not needed:**
   - **Vector DB and two-tower model:** they find similar items, not complements.
@@ -61,6 +62,76 @@
   - About 240 RPS per 2-vCPU pod at 60% utilization.
   - So 5 pods + 1 spare (N+1) = **6 pods**, which fits the AD plan of 3 nodes × 2 pods.
 - **Assumption:** 100k active SKUs × 20 complements × 12 B ≈ 24 MB. It's keyed by product, so it doesn't grow with the number of customers.
+
+## Revision 2: automated traffic routing between model versions
+
+Review feedback asked to expand on automated traffic routing between model versions. **Diagram page 5** shows it, and [ADR-005](../adr/ADR-005-fbt-model-version-traffic-routing.md) records the decision.
+
+**What a "model version" is here:** each nightly run produces a new co-purchase table, for example v42. The production table is v41. Both live side by side in Feast under versioned keys (`fbt:v41:{item}`, `fbt:v42:{item}`), and each is registered in MLflow. A new version must earn its traffic instead of replacing the old one overnight.
+
+**1. Routing on the request path** (inside the Recommendation Engine, costs < 1 ms):
+- **Version router:** `bucket = hash(userId + salt) mod 100`. With weights `{v41: 95, v42: 5}`, buckets 0–94 read v41 and buckets 95–99 read v42.
+- **Sticky per user:** a customer always sees the same version, so the two groups can be compared cleanly. A new salt per rollout means the same customers aren't always the test group.
+- **Weights live in a versioned rollout config,** hot-reloaded every 30 s. Changing traffic is a config write, not a deploy.
+- **Every response is tagged with `model_version`.** The E-commerce Service copies it into the `rec-events` topic (impression, click, add-to-cart), so every metric can be split by version.
+
+**2. Rollout stages:**
+
+| Stage | Weight on v42 | Leaves the stage when |
+|---|---|---|
+| 0. Offline gate | 0% | Airflow validated v42: ≥ 95% of SKUs covered, ≤ 30% of pairs changed vs v41. MLflow alias `candidate`. |
+| 1. Shadow | 0% shown | 24 h. v42 is read and merged too but not shown, to compare latency, errors and overlap@6. |
+| 2. Canary | 5% | ≥ 24 h **and** ≥ 50k impressions per version |
+| 3. Canary | 25% | ≥ 24 h |
+| 4. Half | 50% | ≥ 48 h, so a weekday and a weekend day are both covered |
+| 5. Promote | 100% | MLflow alias `production` → v42. v41 is kept 7 days as the rollback target. |
+
+**3. Automated analysis** (the rollout controller is an Airflow DAG that runs every 15 min):
+- **Inputs:** Prometheus (P95, error rate and fallback rate per `model_version`) and the `rec-events` aggregates (attach rate, add-to-cart, checkout conversion per version).
+- **Hard guardrails** (any fail = rollback):
+  - widget P95 ≤ 150 ms
+  - errors ≤ 0.5%
+  - fallback rate ≤ 2%
+  - checkout conversion not lower than the control (v41) by more than 0.5 percentage points
+- **Success metric** (needed to advance): attach rate no worse than the control by more than 2% (*non-inferior*), at 95% confidence.
+- **Outcomes:**
+  - **ADVANCE:** the stage's minimum time and sample are reached and every check passes, so the controller raises the weight.
+  - **HOLD:** not enough data yet, or an inconclusive result. Stay at the current weight and check again in 15 min.
+  - **ROLLBACK:** a hard guardrail fails on 2 checks in a row. Weight v42 → 0 within a minute (config write, no deploy), MLflow tag `rejected`, and Alertmanager notifies Slack / Teams.
+
+**Code releases are routed separately.** A new Recommendation Engine *image* rolls out as a GKE canary with Argo Rollouts (1 of 6 pods → 3 → 6) and the same Prometheus checks. **One change at a time:** never ship a new table version and new engine code together, or a bad result can't be traced to either.
+
+**Why route by user and not by request?** A service-mesh weight (for example Istio 95/5) picks a version *per request*. One customer would then see two different widgets in one session, and the A/B comparison gets polluted. Hashing the userId keeps each customer in one group. Both versions are only keys in Feast, so the same 6 pods serve both: no second deployment and no extra cost.
+
+**Blast radius:** at the 5% canary, about 50 of the 1000 RPS reach v42. A bad version is caught within 2 checks (30 min) and removed in under a minute. Checkout itself never depends on the widget.
+
+**Cost:** shadow mode reads Feast twice per request (about +3 ms, still far inside the 70 ms headroom). Two table versions take 2 × 24 MB.
+
+```yaml
+# rollout/fbt.yaml: the controller writes `weights`; the engine only reads them
+model: fbt-copurchase
+control: v41
+candidate: v42
+assignment: {key: user_id, salt: "fbt-v42", buckets: 100}   # sticky per user
+weights: {v41: 95, v42: 5}
+stages:
+  - {name: shadow,  weight: 0,   min_hours: 24}
+  - {name: canary,  weight: 5,   min_hours: 24, min_impressions: 50000}
+  - {name: canary,  weight: 25,  min_hours: 24}
+  - {name: half,    weight: 50,  min_hours: 48}
+  - {name: promote, weight: 100}
+check_every: 15m
+guardrails:              # any one fails on 2 checks in a row → rollback
+  p95_ms: 150
+  error_rate: 0.005
+  fallback_rate: 0.02
+  checkout_conversion_drop_pp: 0.5
+success:                 # needed to advance
+  attach_rate_vs_control: -0.02      # non-inferior
+  confidence: 0.95
+on_rollback: {set_weights: {v41: 100, v42: 0}, mlflow_tag: rejected, notify: [slack, teams]}
+keep_previous_days: 7
+```
 
 <details><summary>Real-time path as Mermaid (renders on GitHub)</summary>
 
