@@ -21,3 +21,9 @@ Deliverables from the **AI Architecture Design** course. Case study: *Marketing 
 - Notes: [session-02-frequently-bought-together-flow.md](docs/session-02-frequently-bought-together-flow.md)
 - Decision: [ADR-002: Precomputed co-purchase table vs real-time vector search](adr/ADR-002-fbt-precomputed-copurchase-vs-realtime-vector-search.md)
 - Built on the course's high-level architecture: [samehamin/ai-architecture-design-course](https://github.com/samehamin/ai-architecture-design-course)
+
+## Session 4: Enterprise RAG: Internal Operations Assistant (with tools)
+
+- Diagram: [Internal Ops Assistant RAG](diagrams/Internal%20Ops%20Assistant%20RAG.drawio) (Path A offline ingestion + Path B online inference)
+- Notes: [session-04-internal-ops-assistant-rag.md](docs/session-04-internal-ops-assistant-rag.md) (3 trade-off decisions, feasibility and over-engineering check, guardrail config)
+- Decision: [ADR-003: The LLM gets no tools; a deterministic Tool Gateway runs lookups](adr/ADR-003-no-llm-tool-access-deterministic-tool-gateway.md)
