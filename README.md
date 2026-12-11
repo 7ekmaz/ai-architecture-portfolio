@@ -30,3 +30,9 @@ Deliverables from the **AI Architecture Design** course. Case study: *Marketing 
 - Notes (submission, ≤ 1.5 pages): [session-04-internal-ops-assistant-rag-submission.md](docs/session-04-internal-ops-assistant-rag-submission.md)
 - Notes (detailed version): [session-04-internal-ops-assistant-rag.md](docs/session-04-internal-ops-assistant-rag.md) (3 trade-off decisions, feasibility and over-engineering check, guardrail config)
 - Decision: [ADR-003: The LLM gets no tools; a deterministic Tool Gateway runs lookups](adr/ADR-003-no-llm-tool-access-deterministic-tool-gateway.md)
+
+## Session 5: Service deployment architecture and multi-turn context engineering
+
+- Diagram: [Internal Ops Assistant Deployment](diagrams/Internal%20Ops%20Assistant%20Deployment.drawio) (builds on the Session 4 diagram, with the same component names)
+- Notes (one page): [session-05-internal-ops-assistant-deployment.md](docs/session-05-internal-ops-assistant-deployment.md) (deployment view, four-perspective review, chat history and query rewriting, Day-1 vs scale-up)
+- Decision: [ADR-006: A thin LLM Gateway with health-check failover](adr/ADR-006-llm-gateway-with-health-check-failover.md)
