@@ -1,13 +1,44 @@
 # ai-architecture-portfolio
 
-Deliverables from the **AI Architecture Design** course. Case study: *Marketing Automation System with AI & Agents*.
+Deliverables from the **AI Architecture Design** course. Sessions 1 and 2 use the course case study, *Marketing Automation System with AI & Agents*. Sessions 4 and 5 and the capstone use the *Internal Operations Assistant*.
+
+## Capstone: Internal Operations Assistant
+
+An assistant for 300 employees of an online store. It answers policy questions in Arabic and English with the source, looks up orders and invoices, and never changes anything without a person's approval.
+
+[![Watch the demo video](poc/demo/demo-video.jpg)](poc/demo/demo-video.mp4)
+
+| Deliverable | File |
+|---|---|
+| Demo video in English (3:59) | [demo-video.mp4](poc/demo/demo-video.mp4) (if the player does not open, use "Download raw file") · [script](poc/demo/demo-script.md) |
+| Demo video in Arabic (3:55) | [demo-video-ar.mp4](poc/demo/demo-video-ar.mp4), with English captions · [script](poc/demo/demo-script-ar.md) |
+| Architecture document (8 pages, sections A to E) | [architecture-document.pdf](capstone/architecture-document.pdf) |
+| Walkthrough slides (10) | [walkthrough-slides.pdf](capstone/walkthrough-slides.pdf) |
+| C1 Context | [drawio](diagrams/capstone-c1-context.drawio) · [PNG](diagrams/capstone-c1-context.png) · [SVG](diagrams/capstone-c1-context.svg) |
+| C2 Service Deployment | [drawio](diagrams/capstone-c2-service-deployment.drawio) · [PNG](diagrams/capstone-c2-service-deployment.png) · [SVG](diagrams/capstone-c2-service-deployment.svg) |
+| C3 Dual-Path | [drawio](diagrams/capstone-c3-dual-path.drawio) · [PNG](diagrams/capstone-c3-dual-path.png) · [SVG](diagrams/capstone-c3-dual-path.svg) |
+| Agentic hooks for Round 2 | [drawio](diagrams/capstone-agentic-hooks.drawio) · [PNG](diagrams/capstone-agentic-hooks.png) · [SVG](diagrams/capstone-agentic-hooks.svg) |
+| Decisions | [ADR-003](adr/ADR-003-no-llm-tool-access-deterministic-tool-gateway.md) tools · [ADR-006](adr/ADR-006-llm-gateway-with-health-check-failover.md) LLM Gateway · [ADR-007](adr/ADR-007-hybrid-search-from-day-one.md) hybrid search · [ADR-008](adr/ADR-008-writes-wait-for-a-person-as-a-database-row.md) approvals |
+| Working version and 10 test cases | [poc/](poc) |
+
+Run it with Python 3.9 or newer. There is nothing to install and no key to set:
+
+```
+python poc/run.py              # then open http://127.0.0.1:8000
+python poc/evals/run_evals.py  # the 10 test cases and the release gate
+```
+
+All the capstone diagrams use the same component names, and [check_architecture.py](poc/evals/check_architecture.py) checks this on every push.
+
+## Folders
 
 | Folder | Contents |
 |---|---|
 | [adr/](adr) | Architecture Decision Records |
-| [capstone/](capstone) | Capstone project |
-| [diagrams/](diagrams) | draw.io diagrams (`.drawio` + `.drawio.html` export) |
-| [docs/](docs) | Notes and architecture documents |
+| [capstone/](capstone) | Capstone document and slides |
+| [diagrams/](diagrams) | draw.io diagrams (`.drawio`, with a PNG and SVG or an HTML export) |
+| [docs/](docs) | Notes for each session |
+| [poc/](poc) | Working version of the capstone, its test cases and the demo videos |
 
 ## Session 1: Use-case flow view
 

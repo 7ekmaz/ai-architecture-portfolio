@@ -1,0 +1,2 @@
+Update the running summary of a support conversation with the new turns.
+Keep facts, decisions and open questions. Drop greetings. Do not add anything that is not in the text. Use at most 120 words.

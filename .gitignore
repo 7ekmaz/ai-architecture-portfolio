@@ -1,0 +1,4 @@
+poc/var/
+poc/.env
+__pycache__/
+*.pyc

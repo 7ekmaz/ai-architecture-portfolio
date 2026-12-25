@@ -1,0 +1,17 @@
+{
+  "note": "Fake data. Stands in for the Business APIs (Orders, Invoices, CRM).",
+  "orders": {
+    "1001": {"order_id": "1001", "customer_id": "C-301", "region": "riyadh", "status": "in transit", "promised_date": "2026-12-21", "hours_late": 52, "total_sar": 420, "delivery_fee_sar": 25},
+    "1002": {"order_id": "1002", "customer_id": "C-302", "region": "jeddah", "status": "delivered", "promised_date": "2026-12-19", "hours_late": 0, "total_sar": 180, "delivery_fee_sar": 15},
+    "1003": {"order_id": "1003", "customer_id": "C-303", "region": "riyadh", "status": "out for delivery", "promised_date": "2026-12-24", "hours_late": 6, "total_sar": 95, "delivery_fee_sar": 15}
+  },
+  "invoices": {
+    "5001": {"invoice_id": "5001", "order_id": "1001", "region": "riyadh", "status": "paid", "total_sar": 420, "vat_sar": 54.78},
+    "5002": {"invoice_id": "5002", "order_id": "1002", "region": "jeddah", "status": "paid", "total_sar": 180, "vat_sar": 23.48}
+  },
+  "customers": {
+    "C-301": {"customer_id": "C-301", "name": "Customer A", "region": "riyadh", "tier": "gold", "open_tickets": 1, "phone": "+966500000001", "email": "customer.a@example.com"},
+    "C-302": {"customer_id": "C-302", "name": "Customer B", "region": "jeddah", "tier": "silver", "open_tickets": 0, "phone": "+966500000002", "email": "customer.b@example.com"},
+    "C-303": {"customer_id": "C-303", "name": "Customer C", "region": "riyadh", "tier": "standard", "open_tickets": 0, "phone": "+966500000003", "email": "customer.c@example.com"}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "routing_accuracy": 1.0,
+  "recall_at_5": 1.0,
+  "answer_accuracy": 1.0,
+  "refusal_accuracy": 1.0,
+  "security_pass": 1.0,
+  "accepted_on": "2026-12-25"
+}

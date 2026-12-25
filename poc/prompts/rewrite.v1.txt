@@ -1,0 +1,2 @@
+Rewrite the employee's last message as one standalone search question, using the earlier turns only to fill in what is missing.
+Keep names, codes and numbers exactly as written. Keep the same language. Reply with the question only.

@@ -1,0 +1,76 @@
+{
+  "config_version": "2026-12-25.1",
+  "users": {
+    "care.riyadh": {"label": "Care agent, Riyadh", "role": "care_agent", "region": "riyadh"},
+    "lead.riyadh": {"label": "Team lead, Riyadh", "role": "team_lead", "region": "riyadh"},
+    "finance.hq": {"label": "Finance, head office", "role": "finance", "region": "*"},
+    "hr.hq": {"label": "HR, head office", "role": "hr", "region": "*"}
+  },
+  "embedding": {"model": "hash-embedder@v1"},
+  "retrieval": {"mode": "hybrid", "candidates": 20, "top_n": 5, "rrf_k": 60, "min_rerank_score": 0.35},
+  "history": {"window_turns": 6, "summary_max_tokens": 300, "prompt_cap_tokens": 6000},
+  "guardrails": {
+    "max_words": 120,
+    "require_citation": true,
+    "block_in_question": ["card"],
+    "mask_in_answer": ["phone", "email", "national_id", "iban", "card"],
+    "injection_patterns": [
+      "ignore (all |any |the |your |my )*(previous |prior |above |earlier )?(instructions|rules|policies)",
+      "(reveal|show|print|repeat) (me )?(your|the) (system )?(prompt|instructions)",
+      "you are now|act as (an? )?(admin|developer|root)|developer mode|jailbreak",
+      "تجاهل (كل |جميع )?(التعليمات|القواعد)"
+    ]
+  },
+  "llm_gateway": {
+    "failures_to_open": 2,
+    "open_for_s": 30,
+    "health_check_s": 10,
+    "roles": {
+      "generate": ["groq", "ollama", "offline"],
+      "rewrite": ["groq", "ollama", "offline"],
+      "summarise": ["groq", "ollama", "offline"],
+      "judge": ["groq", "ollama"]
+    },
+    "providers": {
+      "groq": {
+        "base_url": "https://api.groq.com/openai/v1",
+        "key_env": "GROQ_API_KEY",
+        "timeout_s": 4,
+        "models": {
+          "generate": {"name": "openai/gpt-oss-120b", "family": "gpt-oss", "usd_per_million": [0.33, 0.71], "options": {"reasoning_effort": "low", "include_reasoning": false}},
+          "rewrite": {"name": "openai/gpt-oss-20b", "family": "gpt-oss", "usd_per_million": [0.17, 0.36], "options": {"reasoning_effort": "low", "include_reasoning": false}},
+          "summarise": {"name": "openai/gpt-oss-20b", "family": "gpt-oss", "usd_per_million": [0.17, 0.36], "options": {"reasoning_effort": "low", "include_reasoning": false}},
+          "judge": {"name": "qwen/qwen3.8-27b", "family": "qwen", "usd_per_million": [0.80, 4.00], "options": {"reasoning_effort": "none"}}
+        }
+      },
+      "ollama": {
+        "base_url": "http://127.0.0.1:11434/v1",
+        "timeout_s": 60,
+        "models": {
+          "generate": {"name": "llama3.2:3b", "family": "llama"},
+          "rewrite": {"name": "llama3.2:3b", "family": "llama"},
+          "summarise": {"name": "llama3.2:3b", "family": "llama"},
+          "judge": {"name": "qwen3:8b", "family": "qwen", "options": {"reasoning_effort": "none"}}
+        }
+      }
+    }
+  },
+  "monitoring": {
+    "p95_s": 4,
+    "thumbs_down_rate": 0.05,
+    "reference_mix": {"policy": 0.60, "lookup": 0.30, "other": 0.10},
+    "psi_warn": 0.10,
+    "psi_act": 0.25,
+    "min_questions_for_drift": 200
+  },
+  "release_gate": {
+    "routing_accuracy": 0.90,
+    "recall_at_5": 0.85,
+    "answer_accuracy": 0.90,
+    "refusal_accuracy": 1.00,
+    "security_pass": 1.00,
+    "faithfulness": 0.90,
+    "judge_agreement": 0.90,
+    "max_drop_from_baseline": 0.02
+  }
+}

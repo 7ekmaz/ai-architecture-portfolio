@@ -1,0 +1,23 @@
+name: Release gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Architecture rules
+        run: python poc/evals/check_architecture.py
+      - name: Golden set (10 cases)
+        run: python poc/evals/run_evals.py
+      - name: The gate must block a bad setting
+        run: "! python poc/evals/run_evals.py --set retrieval.min_rerank_score=0"
+      - name: Failover drill
+        run: python poc/evals/failover_drill.py
