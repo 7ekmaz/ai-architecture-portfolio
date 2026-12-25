@@ -10,8 +10,8 @@ An assistant for 300 employees of an online store. It answers policy questions i
 
 | Deliverable | File |
 |---|---|
-| Demo video in English (3:59) | [demo-video.mp4](poc/demo/demo-video.mp4) (if the player does not open, use "Download raw file") · [script](poc/demo/demo-script.md) |
-| Demo video in Arabic (3:55) | [demo-video-ar.mp4](poc/demo/demo-video-ar.mp4), with English captions · [script](poc/demo/demo-script-ar.md) |
+| Demo video in English (3:59) | [demo-video.mp4](poc/demo/demo-video.mp4) (if the player does not open, use "Download raw file") |
+| Demo video in Arabic (3:55) | [demo-video-ar.mp4](poc/demo/demo-video-ar.mp4), with English captions |
 | Architecture document (8 pages, sections A to E) | [architecture-document.pdf](capstone/architecture-document.pdf) |
 | Walkthrough slides (10) | [walkthrough-slides.pdf](capstone/walkthrough-slides.pdf) |
 | C1 Context | [drawio](diagrams/capstone-c1-context.drawio) · [PNG](diagrams/capstone-c1-context.png) · [SVG](diagrams/capstone-c1-context.svg) |

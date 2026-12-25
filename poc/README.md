@@ -2,7 +2,7 @@
 
 A small, working slice of the [capstone design](../capstone/architecture-document.pdf). Employees ask about policies and look up orders, invoices and customers. It needs **Python 3.9 or newer and nothing else**: no packages, no database, no API key.
 
-**Demo video:** [English (3:59)](demo/demo-video.mp4) · [script](demo/demo-script.md) · [Arabic with English captions (3:55)](demo/demo-video-ar.mp4) · [script](demo/demo-script-ar.md)
+**Demo video:** [English (3:59)](demo/demo-video.mp4) · [Arabic with English captions (3:55)](demo/demo-video-ar.mp4)
 
 ```bash
 python poc/run.py                     # then open http://127.0.0.1:8000
